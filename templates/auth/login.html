@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Đăng nhập - Digital Store{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card">
+            <div class="card-header text-center">
+                <h4><i class="fas fa-sign-in-alt"></i> Đăng nhập</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Tên đăng nhập</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Mật khẩu</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">Đăng nhập</button>
+                    </div>
+                </form>
+                
+                <hr>
+                
+                <div class="text-center">
+                    <p class="mb-0">Chưa có tài khoản? <a href="{{ url_for('register') }}">Đăng ký ngay</a></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-body">
+                <h6>Tài khoản demo:</h6>
+                <p class="mb-1"><strong>Admin:</strong> admin / admin123</p>
+                <p class="mb-0"><strong>User:</strong> user / user123</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

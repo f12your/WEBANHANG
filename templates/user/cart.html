@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Giỏ hàng - Digital Store{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2>Giỏ hàng của bạn</h2>
+        
+        {% if cart_items %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Giá</th>
+                        <th>Số lượng</th>
+                        <th>Tổng</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                {% if item.product.image_url %}
+                                <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                {% else %}
+                                <div class="me-3 bg-light d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-image text-muted"></i>
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-0">{{ item.product.name }}</h6>
+                                    <small class="text-muted">{{ item.product.category.name }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ "{:,.0f}".format(item.product.price) }} VNĐ</td>
+                        <td>
+                            <div class="input-group" style="width: 120px;">
+                                <button class="btn btn-outline-secondary btn-sm" type="button">-</button>
+                                <input type="number" class="form-control form-control-sm text-center" value="{{ item.quantity }}" min="1">
+                                <button class="btn btn-outline-secondary btn-sm" type="button">+</button>
+                            </div>
+                        </td>
+                        <td>{{ "{:,.0f}".format(item.product.price * item.quantity) }} VNĐ</td>
+                        <td>
+                            <a href="{{ url_for('remove_from_cart', cart_id=item.id) }}" class="btn btn-outline-danger btn-sm">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="row">
+            <div class="col-md-8">
+                <a href="{{ url_for('products') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left"></i> Tiếp tục mua sắm
+                </a>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Tổng cộng</h5>
+                        <div class="d-flex justify-content-between">
+                            <span>Tạm tính:</span>
+                            <span>{{ "{:,.0f}".format(total) }} VNĐ</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong>Tổng cộng:</strong>
+                            <strong class="text-primary">{{ "{:,.0f}".format(total) }} VNĐ</strong>
+                        </div>
+                        <div class="d-grid mt-3">
+                            <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-credit-card"></i> Thanh toán
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-5x text-muted mb-3"></i>
+            <h3 class="text-muted">Giỏ hàng trống</h3>
+            <p class="text-muted">Hãy thêm một số sản phẩm vào giỏ hàng của bạn.</p>
+            <a href="{{ url_for('products') }}" class="btn btn-primary">Mua sắm ngay</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

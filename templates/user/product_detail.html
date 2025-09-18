@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Digital Store{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        {% if product.image_url %}
+        <img src="{{ product.image_url }}" class="img-fluid rounded" alt="{{ product.name }}">
+        {% else %}
+        <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 400px;">
+            <i class="fas fa-image fa-5x text-muted"></i>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-6">
+        <h1>{{ product.name }}</h1>
+        <p class="text-muted">{{ product.category.name }}</p>
+        
+        <div class="mb-3">
+            <span class="h2 text-primary">{{ "{:,.0f}".format(product.price) }} VNĐ</span>
+        </div>
+        
+        <div class="mb-4">
+            <h5>Mô tả sản phẩm</h5>
+            <p>{{ product.description }}</p>
+        </div>
+        
+        {% if current_user.is_authenticated %}
+        <div class="d-grid gap-2">
+            <a href="{{ url_for('add_to_cart', product_id=product.id) }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-shopping-cart"></i> Thêm vào giỏ hàng
+            </a>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Vui lòng <a href="{{ url_for('login') }}">đăng nhập</a> để mua sản phẩm.
+        </div>
+        {% endif %}
+        
+        {% if product.file_url %}
+        <div class="mt-4">
+            <h6>Thông tin tải xuống</h6>
+            <p class="text-muted">Sau khi thanh toán thành công, bạn sẽ nhận được link tải xuống qua email.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Related Products -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h3>Sản phẩm liên quan</h3>
+        <div class="row">
+            {% for related_product in product.category.products[:4] %}
+                {% if related_product.id != product.id %}
+                <div class="col-md-3 mb-3">
+                    <div class="card product-card h-100">
+                        {% if related_product.image_url %}
+                        <img src="{{ related_product.image_url }}" class="card-img-top" alt="{{ related_product.name }}" style="height: 150px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                            <i class="fas fa-image fa-2x text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body d-flex flex-column">
+                            <h6 class="card-title">{{ related_product.name }}</h6>
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-primary">{{ "{:,.0f}".format(related_product.price) }} VNĐ</span>
+                                    <a href="{{ url_for('product_detail', product_id=related_product.id) }}" class="btn btn-outline-primary btn-sm">Xem</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

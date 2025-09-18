@@ -1,0 +1,141 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Thêm sản phẩm - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-plus"></i> Thêm sản phẩm mới</h2>
+            <a href="{{ url_for('admin_products') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Thông tin sản phẩm</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Tên sản phẩm *</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="category_id" class="form-label">Danh mục *</label>
+                            <select class="form-select" id="category_id" name="category_id" required>
+                                <option value="">Chọn danh mục</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Mô tả sản phẩm</label>
+                        <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label">Giá (VNĐ) *</label>
+                            <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="image" class="form-label">Upload hình ảnh</label>
+                            <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                            <div class="form-text">Chọn file hình ảnh từ máy tính (PNG, JPG, JPEG, GIF, WEBP)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="image_url" class="form-label">Hoặc URL hình ảnh</label>
+                        <input type="url" class="form-control" id="image_url" name="image_url" placeholder="https://example.com/image.jpg">
+                        <div class="form-text">Nếu không upload file, có thể sử dụng URL hình ảnh từ internet</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="delivery_type" class="form-label">Loại giao hàng *</label>
+                            <select class="form-select" id="delivery_type" name="delivery_type" required>
+                                <option value="key">Key/License Key</option>
+                                <option value="license">License Code</option>
+                                <option value="link">Link truy cập</option>
+                                <option value="code">Mã kích hoạt</option>
+                            </select>
+                            <div class="form-text">Chọn loại sản phẩm số sẽ được giao</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="delivery_content" class="form-label">Nội dung giao hàng *</label>
+                            <textarea class="form-control" id="delivery_content" name="delivery_content" rows="3" placeholder="Nhập key, license, link hoặc mã kích hoạt..." required></textarea>
+                            <div class="form-text">Nội dung sẽ được gửi cho khách hàng sau khi thanh toán</div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Lưu sản phẩm
+                        </button>
+                        <a href="{{ url_for('admin_products') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Hướng dẫn</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6><i class="fas fa-info-circle text-info"></i> Thông tin bắt buộc</h6>
+                    <ul class="small">
+                        <li>Tên sản phẩm</li>
+                        <li>Danh mục</li>
+                        <li>Giá bán</li>
+                    </ul>
+                </div>
+                
+                <div class="mb-3">
+                    <h6><i class="fas fa-image text-success"></i> Hình ảnh</h6>
+                    <p class="small text-muted">Sử dụng URL hình ảnh từ internet hoặc upload lên các dịch vụ như Imgur, Cloudinary...</p>
+                </div>
+                
+                <div class="mb-3">
+                    <h6><i class="fas fa-key text-warning"></i> Giao hàng số</h6>
+                    <p class="small text-muted">Chọn loại sản phẩm số và nhập nội dung sẽ được gửi cho khách hàng sau khi thanh toán.</p>
+                </div>
+                
+                <div class="mb-3">
+                    <h6><i class="fas fa-info-circle text-info"></i> Các loại giao hàng</h6>
+                    <ul class="small">
+                        <li><strong>Key/License Key:</strong> Mã kích hoạt phần mềm</li>
+                        <li><strong>License Code:</strong> Mã bản quyền</li>
+                        <li><strong>Link truy cập:</strong> Đường link đến dịch vụ</li>
+                        <li><strong>Mã kích hoạt:</strong> Mã code để sử dụng</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-lightbulb"></i>
+                    <strong>Mẹo:</strong> Đảm bảo nội dung giao hàng chính xác và đầy đủ để khách hàng có thể sử dụng ngay.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

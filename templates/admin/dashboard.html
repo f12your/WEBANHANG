@@ -1,0 +1,244 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+        <p class="text-muted">Tổng quan về cửa hàng</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card hover-lift" style="background: var(--gradient-primary); color: white;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="pulse">{{ stats.total_products }}</h4>
+                        <p class="mb-0">Tổng sản phẩm</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-box fa-2x float"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card hover-lift" style="background: var(--gradient-success); color: white;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="pulse">{{ stats.total_orders }}</h4>
+                        <p class="mb-0">Tổng đơn hàng</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-shopping-cart fa-2x float"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card hover-lift" style="background: var(--gradient-info); color: white;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="pulse">{{ stats.total_users }}</h4>
+                        <p class="mb-0">Tổng người dùng</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x float"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card hover-lift" style="background: var(--gradient-warning); color: white;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="pulse">{{ stats.pending_orders }}</h4>
+                        <p class="mb-0">Đơn chờ xử lý</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x float"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Đơn hàng gần đây</h5>
+                <a href="{{ url_for('admin_orders') }}" class="btn btn-outline-primary btn-sm">Xem tất cả</a>
+            </div>
+            <div class="card-body">
+                {% if recent_orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Khách hàng</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.user.username }}</td>
+                                <td>{{ "{:,.0f}".format(order.total_amount) }} VNĐ</td>
+                                <td>
+                                    <span class="badge bg-{% if order.status == 'pending' %}warning{% elif order.status == 'paid' %}success{% else %}info{% endif %}">
+                                        {% if order.status == 'pending' %}Chờ thanh toán
+                                        {% elif order.status == 'paid' %}Đã thanh toán
+                                        {% else %}Đã giao hàng{% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td>
+                                    <button class="btn btn-outline-primary btn-sm" onclick="updateOrderStatus({{ order.id }})">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Chưa có đơn hàng nào</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Thao tác nhanh</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 mb-2">
+                        <a href="{{ url_for('admin_add_product') }}" class="btn btn-primary w-100">
+                            <i class="fas fa-plus"></i> Thêm sản phẩm
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{{ url_for('admin_products') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-box"></i> Sản phẩm
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{{ url_for('admin_add_category') }}" class="btn btn-success w-100">
+                            <i class="fas fa-folder-plus"></i> Thêm danh mục
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{{ url_for('admin_categories') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-folder"></i> Danh mục
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{{ url_for('admin_orders') }}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-shopping-cart"></i> Đơn hàng
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{{ url_for('admin_users') }}" class="btn btn-outline-danger w-100">
+                            <i class="fas fa-users"></i> Người dùng
+                        </a>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-12 text-center">
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-info">
+                            <i class="fas fa-store"></i> Xem cửa hàng
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Status Update Modal -->
+<div class="modal fade" id="orderStatusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cập nhật trạng thái đơn hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="orderStatusForm">
+                    <input type="hidden" id="orderId" name="order_id">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Trạng thái</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="pending">Chờ thanh toán</option>
+                            <option value="paid">Đã thanh toán</option>
+                            <option value="delivered">Đã giao hàng</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitOrderStatus()">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateOrderStatus(orderId) {
+    document.getElementById('orderId').value = orderId;
+    var modal = new bootstrap.Modal(document.getElementById('orderStatusModal'));
+    modal.show();
+}
+
+function submitOrderStatus() {
+    var form = document.getElementById('orderStatusForm');
+    var formData = new FormData(form);
+    var orderId = document.getElementById('orderId').value;
+    
+    fetch('/admin/orders/' + orderId + '/update_status', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Có lỗi xảy ra!');
+        }
+    });
+}
+</script>
+{% endblock %}

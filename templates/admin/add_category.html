@@ -1,0 +1,80 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Thêm danh mục - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-plus"></i> Thêm danh mục mới</h2>
+            <a href="{{ url_for('admin_categories') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Thông tin danh mục</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Tên danh mục *</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                        <div class="form-text">Tên danh mục sẽ hiển thị trên trang web</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Mô tả danh mục</label>
+                        <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+                        <div class="form-text">Mô tả ngắn về danh mục này</div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Lưu danh mục
+                        </button>
+                        <a href="{{ url_for('admin_categories') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Hướng dẫn</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6><i class="fas fa-info-circle text-info"></i> Thông tin bắt buộc</h6>
+                    <ul class="small">
+                        <li>Tên danh mục</li>
+                    </ul>
+                </div>
+                
+                <div class="mb-3">
+                    <h6><i class="fas fa-lightbulb text-warning"></i> Mẹo</h6>
+                    <ul class="small">
+                        <li>Tên danh mục nên ngắn gọn, dễ hiểu</li>
+                        <li>Mô tả giúp người dùng hiểu rõ hơn về danh mục</li>
+                        <li>Ví dụ: "Software", "E-books", "Music"</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Lưu ý:</strong> Sau khi tạo danh mục, bạn có thể thêm sản phẩm vào danh mục đó.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

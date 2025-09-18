@@ -1,0 +1,296 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý đơn hàng - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-shopping-cart"></i> Quản lý đơn hàng</h2>
+        <p class="text-muted">Theo dõi và quản lý tất cả đơn hàng</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if orders %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Khách hàng</th>
+                                <th>Sản phẩm</th>
+                                <th>Tổng tiền</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td>
+                                    <strong>#{{ order.id }}</strong>
+                                </td>
+                                <td>
+                                    <div>
+                                        <strong>{{ order.user.username }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ order.user.email }}</small>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="small">
+                                        {% for item in order.order_items %}
+                                        <div class="d-flex justify-content-between">
+                                            <span>{{ item.product.name }} x{{ item.quantity }}</span>
+                                            <span>{{ "{:,.0f}".format(item.price * item.quantity) }} VNĐ</span>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong class="text-primary">{{ "{:,.0f}".format(order.total_amount) }} VNĐ</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if order.status == 'pending' %}warning{% elif order.status == 'paid' %}success{% else %}info{% endif %} fs-6">
+                                        {% if order.status == 'pending' %}Chờ thanh toán
+                                        {% elif order.status == 'paid' %}Đã thanh toán
+                                        {% else %}Đã giao hàng{% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ order.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-outline-primary btn-sm" onclick="viewOrderDetails({{ order.id }})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button class="btn btn-outline-success btn-sm" onclick="updateOrderStatus({{ order.id }})">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button class="btn btn-outline-danger btn-sm" onclick="deleteOrder({{ order.id }})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-shopping-cart fa-5x text-muted mb-3"></i>
+                    <h3 class="text-muted">Chưa có đơn hàng nào</h3>
+                    <p class="text-muted">Đơn hàng sẽ hiển thị ở đây khi khách hàng đặt mua.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Stats -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4>{{ orders|length }}</h4>
+                <p class="mb-0">Tổng đơn hàng</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4>{{ orders|selectattr('status', 'equalto', 'pending')|list|length }}</h4>
+                <p class="mb-0">Chờ thanh toán</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4>{{ orders|selectattr('status', 'equalto', 'paid')|list|length }}</h4>
+                <p class="mb-0">Đã thanh toán</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4>{{ orders|selectattr('status', 'equalto', 'delivered')|list|length }}</h4>
+                <p class="mb-0">Đã giao hàng</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Details Modal -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Chi tiết đơn hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="orderDetailsContent">
+                <!-- Order details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Order Status Update Modal -->
+<div class="modal fade" id="orderStatusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cập nhật trạng thái đơn hàng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="orderStatusForm">
+                    <input type="hidden" id="orderId" name="order_id">
+                    <div class="mb-3">
+                        <label for="status" class="form-label">Trạng thái</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="pending">Chờ thanh toán</option>
+                            <option value="paid">Đã thanh toán</option>
+                            <option value="delivered">Đã giao hàng</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="submitOrderStatus()">Cập nhật</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewOrderDetails(orderId) {
+    // Find the order data
+    var orderData = null;
+    {% for order in orders %}
+    if ({{ order.id }} === orderId) {
+        orderData = {
+            id: {{ order.id }},
+            user: '{{ order.user.username }}',
+            email: '{{ order.user.email }}',
+            total: {{ order.total_amount }},
+            status: '{{ order.status }}',
+            created_at: '{{ order.created_at.strftime("%d/%m/%Y %H:%M") }}',
+            items: [
+                {% for item in order.order_items %}
+                {
+                    name: '{{ item.product.name }}',
+                    quantity: {{ item.quantity }},
+                    price: {{ item.price }},
+                    total: {{ item.price * item.quantity }}
+                }{% if not loop.last %},{% endif %}
+                {% endfor %}
+            ]
+        };
+    }
+    {% endfor %}
+    
+    if (orderData) {
+        var content = `
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>Thông tin khách hàng</h6>
+                    <p><strong>Tên:</strong> ${orderData.user}</p>
+                    <p><strong>Email:</strong> ${orderData.email}</p>
+                </div>
+                <div class="col-md-6">
+                    <h6>Thông tin đơn hàng</h6>
+                    <p><strong>ID:</strong> #${orderData.id}</p>
+                    <p><strong>Ngày tạo:</strong> ${orderData.created_at}</p>
+                    <p><strong>Tổng tiền:</strong> ${orderData.total.toLocaleString()} VNĐ</p>
+                </div>
+            </div>
+            <hr>
+            <h6>Sản phẩm</h6>
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Số lượng</th>
+                            <th>Giá</th>
+                            <th>Tổng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${orderData.items.map(item => `
+                            <tr>
+                                <td>${item.name}</td>
+                                <td>${item.quantity}</td>
+                                <td>${item.price.toLocaleString()} VNĐ</td>
+                                <td>${item.total.toLocaleString()} VNĐ</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+        
+        document.getElementById('orderDetailsContent').innerHTML = content;
+        var modal = new bootstrap.Modal(document.getElementById('orderDetailsModal'));
+        modal.show();
+    }
+}
+
+function updateOrderStatus(orderId) {
+    document.getElementById('orderId').value = orderId;
+    var modal = new bootstrap.Modal(document.getElementById('orderStatusModal'));
+    modal.show();
+}
+
+function submitOrderStatus() {
+    var form = document.getElementById('orderStatusForm');
+    var formData = new FormData(form);
+    var orderId = document.getElementById('orderId').value;
+    
+    fetch('/admin/orders/' + orderId + '/update_status', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert('Có lỗi xảy ra!');
+        }
+    });
+}
+
+function deleteOrder(orderId) {
+    if (confirm('Bạn có chắc chắn muốn xóa đơn hàng này? Hành động này không thể hoàn tác!')) {
+        fetch('/admin/orders/' + orderId + '/delete', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Có lỗi xảy ra khi xóa đơn hàng: ' + (data.error || 'Lỗi không xác định'));
+            }
+        })
+        .catch(error => {
+            alert('Có lỗi xảy ra khi xóa đơn hàng!');
+        });
+    }
+}
+</script>
+{% endblock %}

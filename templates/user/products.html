@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Sản phẩm - Digital Store{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Sidebar -->
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">
+                <h5>Bộ lọc</h5>
+            </div>
+            <div class="card-body">
+                <!-- Search -->
+                <form method="GET" class="mb-3">
+                    <div class="input-group">
+                        <input type="text" class="form-control" name="search" placeholder="Tìm kiếm..." value="{{ request.args.get('search', '') }}">
+                        <button class="btn btn-outline-secondary" type="submit">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </form>
+                
+                <!-- Categories -->
+                <h6>Danh mục</h6>
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('products') }}" class="list-group-item list-group-item-action {% if not request.args.get('category') %}active{% endif %}">
+                        Tất cả
+                    </a>
+                    {% for category in categories %}
+                    <a href="{{ url_for('products', category=category.id) }}" class="list-group-item list-group-item-action {% if request.args.get('category')|int == category.id %}active{% endif %}">
+                        {{ category.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Products -->
+    <div class="col-md-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>Sản phẩm</h2>
+            <span class="text-muted">{{ products|length }} sản phẩm</span>
+        </div>
+        
+        {% if products %}
+        <div class="row">
+            {% for product in products %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card product-card h-100">
+            {% if product.image_url %}
+                {% if product.image_url.startswith('uploads/') %}
+                    <img src="{{ url_for('uploaded_file', filename=product.image_url) }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                {% endif %}
+            {% else %}
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="fas fa-image fa-3x text-muted"></i>
+            </div>
+            {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted">{{ product.description[:100] }}{% if product.description|length > 100 %}...{% endif %}</p>
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h5 text-primary">{{ "{:,.0f}".format(product.price) }} VNĐ</span>
+                                <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-primary btn-sm">Xem chi tiết</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-search fa-5x text-muted mb-3"></i>
+            <h3 class="text-muted">Không tìm thấy sản phẩm</h3>
+            <p class="text-muted">Hãy thử tìm kiếm với từ khóa khác hoặc chọn danh mục khác.</p>
+            <a href="{{ url_for('products') }}" class="btn btn-primary">Xem tất cả sản phẩm</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

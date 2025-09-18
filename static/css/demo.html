@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Giao Diện Mới - Digital Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="style.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="text-center gradient-text mb-5">Demo Giao Diện Mới</h1>
+        
+        <!-- Hero Section Demo -->
+        <div class="hero-section text-white py-5 mb-5 float">
+            <div class="container text-center">
+                <h1 class="display-4 fw-bold gradient-text">Chào mừng đến với Digital Store</h1>
+                <p class="lead">Khám phá thế giới sản phẩm số với giá cả hợp lý và chất lượng cao</p>
+                <button class="btn btn-light btn-lg pulse">Xem sản phẩm</button>
+            </div>
+        </div>
+
+        <!-- Animation Demo -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="text-center gradient-text mb-4">Hiệu Ứng Animation</h2>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card hover-lift">
+                    <div class="card-body text-center">
+                        <i class="fas fa-magic fa-3x text-primary mb-3"></i>
+                        <h5>Fade In</h5>
+                        <button class="btn btn-primary" onclick="this.parentElement.parentElement.classList.add('fade-in')">Demo</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card hover-lift">
+                    <div class="card-body text-center">
+                        <i class="fas fa-rocket fa-3x text-success mb-3"></i>
+                        <h5>Bounce In</h5>
+                        <button class="btn btn-success" onclick="this.parentElement.parentElement.classList.add('bounce-in')">Demo</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card hover-lift">
+                    <div class="card-body text-center">
+                        <i class="fas fa-arrows-alt-h fa-3x text-info mb-3"></i>
+                        <h5>Slide In</h5>
+                        <button class="btn btn-info" onclick="this.parentElement.parentElement.classList.add('slide-in-left')">Demo</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card hover-lift">
+                    <div class="card-body text-center">
+                        <i class="fas fa-heart fa-3x text-danger mb-3"></i>
+                        <h5>Pulse</h5>
+                        <button class="btn btn-danger pulse">Demo</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Button Effects Demo -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="text-center gradient-text mb-4">Hiệu Ứng Button</h2>
+            </div>
+            
+            <div class="col-md-4 mb-3 text-center">
+                <button class="btn btn-primary btn-lg mb-2">Primary Button</button>
+                <br>
+                <small class="text-muted">Hover để xem hiệu ứng</small>
+            </div>
+            
+            <div class="col-md-4 mb-3 text-center">
+                <button class="btn btn-success btn-lg mb-2">Success Button</button>
+                <br>
+                <small class="text-muted">Ripple effect khi click</small>
+            </div>
+            
+            <div class="col-md-4 mb-3 text-center">
+                <button class="btn btn-outline-primary btn-lg mb-2">Outline Button</button>
+                <br>
+                <small class="text-muted">Gradient fill on hover</small>
+            </div>
+        </div>
+
+        <!-- Card Effects Demo -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="text-center gradient-text mb-4">Hiệu Ứng Card</h2>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card product-card hover-lift">
+                    <div class="card-img-top bg-primary d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-image fa-3x text-white"></i>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">Product Card</h5>
+                        <p class="card-text">Hover để xem hiệu ứng nâng và zoom</p>
+                        <button class="btn btn-primary">Xem chi tiết</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card category-card hover-lift">
+                    <div class="card-body text-center">
+                        <i class="fas fa-folder fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Category Card</h5>
+                        <p class="card-text">Icon sẽ xoay và scale khi hover</p>
+                        <button class="btn btn-outline-primary">Xem</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4 mb-3">
+                <div class="card hover-lift">
+                    <div class="card-header">
+                        <h5 class="mb-0">Regular Card</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Card thường với hiệu ứng hover</p>
+                        <button class="btn btn-outline-success">Action</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards Demo -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="text-center gradient-text mb-4">Stats Cards với Gradient</h2>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card hover-lift" style="background: var(--gradient-primary); color: white;">
+                    <div class="card-body text-center">
+                        <h4 class="pulse">1,234</h4>
+                        <p class="mb-0">Sản phẩm</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card hover-lift" style="background: var(--gradient-success); color: white;">
+                    <div class="card-body text-center">
+                        <h4 class="pulse">567</h4>
+                        <p class="mb-0">Đơn hàng</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card hover-lift" style="background: var(--gradient-warning); color: white;">
+                    <div class="card-body text-center">
+                        <h4 class="pulse">89</h4>
+                        <p class="mb-0">Người dùng</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-3 mb-3">
+                <div class="card hover-lift" style="background: var(--gradient-info); color: white;">
+                    <div class="card-body text-center">
+                        <h4 class="pulse">12M</h4>
+                        <p class="mb-0">Doanh thu</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>

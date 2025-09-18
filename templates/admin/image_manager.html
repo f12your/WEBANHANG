@@ -1,0 +1,187 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý hình ảnh - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-images"></i> Quản lý hình ảnh</h2>
+            <div>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                    <i class="fas fa-upload"></i> Upload hình ảnh
+                </button>
+                <a href="{{ url_for('admin_products') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Upload hình ảnh</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="uploadForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="imageFile" class="form-label">Chọn hình ảnh</label>
+                        <input type="file" class="form-control" id="imageFile" name="image" accept="image/*" multiple>
+                        <div class="form-text">Có thể chọn nhiều file cùng lúc (PNG, JPG, JPEG, GIF, WEBP)</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="folderType" class="form-label">Thư mục</label>
+                        <select class="form-select" id="folderType" name="folder">
+                            <option value="products">Sản phẩm</option>
+                            <option value="icons">Icon</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-primary" onclick="uploadImages()">Upload</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Image Gallery -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Thư viện hình ảnh</h5>
+            </div>
+            <div class="card-body">
+                <div class="row" id="imageGallery">
+                    <!-- Images will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function uploadImages() {
+    const formData = new FormData();
+    const files = document.getElementById('imageFile').files;
+    const folder = document.getElementById('folderType').value;
+    
+    if (files.length === 0) {
+        alert('Vui lòng chọn ít nhất một file hình ảnh!');
+        return;
+    }
+    
+    for (let i = 0; i < files.length; i++) {
+        formData.append('image', files[i]);
+    }
+    formData.append('folder', folder);
+    
+    // Show loading
+    const uploadBtn = document.querySelector('#uploadModal .btn-primary');
+    const originalText = uploadBtn.innerHTML;
+    uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang upload...';
+    uploadBtn.disabled = true;
+    
+    fetch('/admin/upload-image', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Upload thành công!');
+            location.reload();
+        } else {
+            alert('Lỗi: ' + (data.error || 'Không thể upload hình ảnh'));
+        }
+    })
+    .catch(error => {
+        alert('Lỗi: ' + error.message);
+    })
+    .finally(() => {
+        uploadBtn.innerHTML = originalText;
+        uploadBtn.disabled = false;
+    });
+}
+
+function deleteImage(imagePath) {
+    if (confirm('Bạn có chắc chắn muốn xóa hình ảnh này?')) {
+        fetch('/admin/delete-image', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({image_path: imagePath})
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Lỗi: ' + (data.error || 'Không thể xóa hình ảnh'));
+            }
+        })
+        .catch(error => {
+            alert('Lỗi: ' + error.message);
+        });
+    }
+}
+
+function copyImageUrl(imagePath) {
+    const fullUrl = window.location.origin + '/uploads/' + imagePath;
+    navigator.clipboard.writeText(fullUrl).then(() => {
+        alert('Đã copy URL hình ảnh vào clipboard!');
+    });
+}
+
+// Load images on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadImages();
+});
+
+function loadImages() {
+    fetch('/admin/get-images')
+    .then(response => response.json())
+    .then(data => {
+        const gallery = document.getElementById('imageGallery');
+        gallery.innerHTML = '';
+        
+        if (data.images && data.images.length > 0) {
+            data.images.forEach(image => {
+                const col = document.createElement('div');
+                col.className = 'col-md-3 mb-3';
+                col.innerHTML = `
+                    <div class="card">
+                        <img src="/uploads/${image}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="Image">
+                        <div class="card-body p-2">
+                            <small class="text-muted d-block mb-2">${image}</small>
+                            <div class="btn-group w-100" role="group">
+                                <button class="btn btn-sm btn-outline-primary" onclick="copyImageUrl('${image}')">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteImage('${image}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                gallery.appendChild(col);
+            });
+        } else {
+            gallery.innerHTML = '<div class="col-12 text-center text-muted"><p>Chưa có hình ảnh nào</p></div>';
+        }
+    })
+    .catch(error => {
+        console.error('Error loading images:', error);
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Chỉnh sửa danh mục - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-edit"></i> Chỉnh sửa danh mục</h2>
+            <a href="{{ url_for('admin_categories') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Thông tin danh mục</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Tên danh mục *</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ category.name }}" required>
+                        <div class="form-text">Tên danh mục sẽ hiển thị trên trang web</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Mô tả danh mục</label>
+                        <textarea class="form-control" id="description" name="description" rows="4">{{ category.description or '' }}</textarea>
+                        <div class="form-text">Mô tả ngắn về danh mục này</div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Cập nhật danh mục
+                        </button>
+                        <a href="{{ url_for('admin_categories') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Thông tin</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>ID:</strong> {{ category.id }}
+                </div>
+                <div class="mb-2">
+                    <strong>Số sản phẩm:</strong> 
+                    <span class="badge bg-info">{{ category.products|length }} sản phẩm</span>
+                </div>
+                {% if category.created_at %}
+                <div class="mb-2">
+                    <strong>Ngày tạo:</strong> {{ category.created_at.strftime('%d/%m/%Y %H:%M') }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        {% if category.products %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">Sản phẩm trong danh mục</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for product in category.products[:5] %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ product.name }}</span>
+                        <span class="badge bg-primary rounded-pill">{{ "{:,.0f}".format(product.price) }} VNĐ</span>
+                    </div>
+                    {% endfor %}
+                    {% if category.products|length > 5 %}
+                    <div class="list-group-item text-center">
+                        <small class="text-muted">... và {{ category.products|length - 5 }} sản phẩm khác</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

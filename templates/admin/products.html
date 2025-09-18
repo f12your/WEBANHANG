@@ -1,0 +1,153 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý sản phẩm - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-box"></i> Quản lý sản phẩm</h2>
+            <a href="{{ url_for('admin_add_product') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Thêm sản phẩm
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                {% if products %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Hình ảnh</th>
+                                <th>Tên sản phẩm</th>
+                                <th>Danh mục</th>
+                                <th>Giá</th>
+                                <th>Loại giao hàng</th>
+                                <th>Trạng thái</th>
+                                <th>Ngày tạo</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products %}
+                            <tr>
+                                <td>
+                                    {% if product.image_url %}
+                                    <img src="{{ product.image_url }}" alt="{{ product.name }}" style="width: 60px; height: 60px; object-fit: cover;" class="rounded">
+                                    {% else %}
+                                    <div class="bg-light d-flex align-items-center justify-content-center rounded" style="width: 60px; height: 60px;">
+                                        <i class="fas fa-image text-muted"></i>
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <h6 class="mb-0">{{ product.name }}</h6>
+                                    <small class="text-muted">{{ product.description[:50] }}{% if product.description|length > 50 %}...{% endif %}</small>
+                                </td>
+                                <td>{{ product.category.name }}</td>
+                                <td>{{ "{:,.0f}".format(product.price) }} VNĐ</td>
+                                <td>
+                                    {% if product.delivery_content %}
+                                        <span class="badge bg-success">
+                                            {% if product.delivery_type == 'key' %}Key/License Key
+                                            {% elif product.delivery_type == 'license' %}License Code
+                                            {% elif product.delivery_type == 'link' %}Link truy cập
+                                            {% elif product.delivery_type == 'code' %}Mã kích hoạt
+                                            {% else %}{{ product.delivery_type }}
+                                            {% endif %}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Chưa cấu hình</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if product.is_active %}success{% else %}secondary{% endif %}">
+                                        {% if product.is_active %}Hoạt động{% else %}Tạm dừng{% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ product.created_at.strftime('%d/%m/%Y') }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ url_for('admin_edit_product', product_id=product.id) }}" class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button class="btn btn-outline-danger btn-sm" onclick="deleteProduct({{ product.id }})">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-box fa-5x text-muted mb-3"></i>
+                    <h3 class="text-muted">Chưa có sản phẩm nào</h3>
+                    <p class="text-muted">Hãy thêm sản phẩm đầu tiên của bạn.</p>
+                    <a href="{{ url_for('admin_add_product') }}" class="btn btn-primary">Thêm sản phẩm</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Product Stats -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4>{{ products|length }}</h4>
+                <p class="mb-0">Tổng sản phẩm</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4>{{ products|selectattr('is_active')|list|length }}</h4>
+                <p class="mb-0">Sản phẩm hoạt động</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4>{{ categories|length }}</h4>
+                <p class="mb-0">Danh mục</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function deleteProduct(productId) {
+    if (confirm('Bạn có chắc chắn muốn xóa sản phẩm này? Hành động này không thể hoàn tác!')) {
+        fetch('/admin/products/' + productId + '/delete', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Có lỗi xảy ra khi xóa sản phẩm: ' + (data.error || 'Lỗi không xác định'));
+            }
+        })
+        .catch(error => {
+            alert('Có lỗi xảy ra khi xóa sản phẩm!');
+        });
+    }
+}
+</script>
+{% endblock %}

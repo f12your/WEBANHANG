@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết đơn hàng - Digital Store{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-receipt"></i> Chi tiết đơn hàng #{{ order.id }}</h2>
+            <a href="{{ url_for('orders') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Order Items -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Sản phẩm đã mua</h5>
+            </div>
+            <div class="card-body">
+                {% for item in order.order_items %}
+                <div class="row align-items-center mb-3 pb-3 {% if not loop.last %}border-bottom{% endif %}">
+                    <div class="col-md-2">
+                        {% if item.product.image_url %}
+                            {% if item.product.image_url.startswith('uploads/') %}
+                                <img src="{{ url_for('uploaded_file', filename=item.product.image_url) }}" alt="{{ item.product.name }}" class="img-fluid rounded" style="width: 80px; height: 80px; object-fit: cover;">
+                            {% else %}
+                                <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="img-fluid rounded" style="width: 80px; height: 80px; object-fit: cover;">
+                            {% endif %}
+                        {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center rounded" style="width: 80px; height: 80px;">
+                            <i class="fas fa-image text-muted"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="mb-1">{{ item.product.name }}</h6>
+                        <small class="text-muted">{{ item.product.description[:100] }}{% if item.product.description|length > 100 %}...{% endif %}</small>
+                        <div class="mt-2">
+                            <span class="badge bg-info">
+                                {% if item.product.delivery_type == 'key' %}Key/License Key
+                                {% elif item.product.delivery_type == 'license' %}License Code
+                                {% elif item.product.delivery_type == 'link' %}Link truy cập
+                                {% elif item.product.delivery_type == 'code' %}Mã kích hoạt
+                                {% else %}{{ item.product.delivery_type }}
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <span class="text-muted">Số lượng: {{ item.quantity }}</span>
+                    </div>
+                    <div class="col-md-2 text-end">
+                        <strong>{{ "{:,.0f}".format(item.price * item.quantity) }} VNĐ</strong>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Delivery Information -->
+        {% if order.order_items %}
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-key"></i> Thông tin sản phẩm số</h5>
+            </div>
+            <div class="card-body">
+                {% for item in order.order_items %}
+                    {% if item.product.delivery_content %}
+                    <div class="mb-4 p-3 border rounded">
+                        <h6 class="text-primary mb-2">
+                            <i class="fas fa-gift"></i> {{ item.product.name }}
+                        </h6>
+                        <div class="mb-2">
+                            <strong>Loại giao hàng:</strong>
+                            <span class="badge bg-info ms-2">
+                                {% if item.product.delivery_type == 'key' %}Key/License Key
+                                {% elif item.product.delivery_type == 'license' %}License Code
+                                {% elif item.product.delivery_type == 'link' %}Link truy cập
+                                {% elif item.product.delivery_type == 'code' %}Mã kích hoạt
+                                {% else %}{{ item.product.delivery_type }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        <div class="mb-2">
+                            <strong>Nội dung:</strong>
+                        </div>
+                        <div class="bg-light p-3 rounded">
+                            <pre class="mb-0" style="white-space: pre-wrap; word-wrap: break-word;">{{ item.product.delivery_content }}</pre>
+                        </div>
+                        <div class="mt-2">
+                            <button class="btn btn-sm btn-outline-primary" onclick="copyContent('{{ item.product.delivery_content|replace('\n', '\\n')|replace('"', '\\"') }}')">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+                
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Lưu ý quan trọng:</strong> Vui lòng lưu lại thông tin trên để sử dụng. Thông tin này sẽ không được gửi lại qua email.
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Order Summary -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Thông tin đơn hàng</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Mã đơn hàng:</strong> #{{ order.id }}
+                </div>
+                <div class="mb-3">
+                    <strong>Ngày đặt:</strong> {{ order.created_at.strftime('%d/%m/%Y %H:%M') }}
+                </div>
+                <div class="mb-3">
+                    <strong>Trạng thái:</strong>
+                    <span class="badge bg-{% if order.status == 'completed' %}success{% elif order.status == 'pending' %}warning{% else %}secondary{% endif %} ms-2">
+                        {% if order.status == 'completed' %}Hoàn thành
+                        {% elif order.status == 'pending' %}Chờ xử lý
+                        {% else %}{{ order.status }}
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="mb-3">
+                    <strong>Tổng tiền:</strong>
+                    <span class="h5 text-primary ms-2">{{ "{:,.0f}".format(order.total_amount) }} VNĐ</span>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <strong>Số sản phẩm:</strong> {{ order.order_items|length }}
+                </div>
+                <div class="mb-3">
+                    <strong>Tổng số lượng:</strong> {{ order.order_items|sum(attribute='quantity') }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">Thao tác</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" onclick="printOrder()">
+                        <i class="fas fa-print"></i> In đơn hàng
+                    </button>
+                    <button class="btn btn-outline-primary" onclick="shareOrder()">
+                        <i class="fas fa-share"></i> Chia sẻ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyContent(content) {
+    navigator.clipboard.writeText(content).then(() => {
+        alert('Đã copy vào clipboard!');
+    });
+}
+
+function printOrder() {
+    window.print();
+}
+
+function shareOrder() {
+    if (navigator.share) {
+        navigator.share({
+            title: 'Đơn hàng #{{ order.id }}',
+            text: 'Đơn hàng của tôi từ Digital Store',
+            url: window.location.href
+        });
+    } else {
+        // Fallback: copy URL to clipboard
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert('Đã copy link đơn hàng vào clipboard!');
+        });
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Trang chủ - Digital Store{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section text-white py-5 mb-5 float">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold text-white">Chào mừng đến với Digital Store</h1>
+        <p class="lead">Khám phá thế giới sản phẩm số với giá cả hợp lý và chất lượng cao</p>
+        <a href="{{ url_for('products') }}" class="btn btn-light btn-lg pulse">Xem sản phẩm</a>
+    </div>
+</div>
+
+<!-- Categories -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4 gradient-text">Danh mục sản phẩm</h2>
+    </div>
+    {% for category in categories %}
+    <div class="col-md-2 col-sm-4 col-6 mb-3">
+        <div class="card category-card h-100 text-center hover-lift">
+            <div class="card-body">
+                <i class="fas fa-folder fa-3x text-primary mb-3"></i>
+                <h6 class="card-title">{{ category.name }}</h6>
+                <a href="{{ url_for('products', category=category.id) }}" class="btn btn-outline-primary btn-sm">Xem</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Featured Products -->
+<div class="row">
+    <div class="col-12">
+        <h2 class="text-center mb-4 gradient-text">Sản phẩm nổi bật</h2>
+    </div>
+    {% for product in products %}
+    <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+        <div class="card product-card h-100 hover-lift">
+            {% if product.image_url %}
+                {% if product.image_url.startswith('uploads/') %}
+                    <img src="{{ url_for('uploaded_file', filename=product.image_url) }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                    <img src="{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                {% endif %}
+            {% else %}
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="fas fa-image fa-3x text-muted"></i>
+            </div>
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ product.name }}</h5>
+                <p class="card-text text-muted">{{ product.description[:100] }}{% if product.description|length > 100 %}...{% endif %}</p>
+                <div class="mt-auto">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="h5 text-primary">{{ "{:,.0f}".format(product.price) }} VNĐ</span>
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-primary btn-sm">Xem chi tiết</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not products %}
+<div class="text-center py-5">
+    <i class="fas fa-box-open fa-5x text-muted mb-3"></i>
+    <h3 class="text-muted">Chưa có sản phẩm nào</h3>
+    <p class="text-muted">Sản phẩm sẽ được cập nhật sớm nhất có thể.</p>
+</div>
+{% endif %}
+{% endblock %}

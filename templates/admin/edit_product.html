@@ -1,0 +1,157 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Chỉnh sửa sản phẩm - Admin{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2><i class="fas fa-edit"></i> Chỉnh sửa sản phẩm</h2>
+            <a href="{{ url_for('admin_products') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Thông tin sản phẩm</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Tên sản phẩm *</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ product.name }}" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="category_id" class="form-label">Danh mục *</label>
+                            <select class="form-select" id="category_id" name="category_id" required>
+                                <option value="">Chọn danh mục</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}" {% if category.id == product.category_id %}selected{% endif %}>{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Mô tả sản phẩm</label>
+                        <textarea class="form-control" id="description" name="description" rows="4">{{ product.description }}</textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label">Giá (VNĐ) *</label>
+                            <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" value="{{ product.price }}" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="image" class="form-label">Upload hình ảnh mới</label>
+                            <input type="file" class="form-control" id="image" name="image" accept="image/*">
+                            <div class="form-text">Chọn file hình ảnh mới từ máy tính</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="image_url" class="form-label">URL hình ảnh</label>
+                        <input type="url" class="form-control" id="image_url" name="image_url" value="{{ product.image_url }}" placeholder="https://example.com/image.jpg">
+                        <div class="form-text">Nếu không upload file mới, có thể sử dụng URL hình ảnh từ internet</div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="delivery_type" class="form-label">Loại giao hàng *</label>
+                            <select class="form-select" id="delivery_type" name="delivery_type" required>
+                                <option value="key" {% if product.delivery_type == 'key' %}selected{% endif %}>Key/License Key</option>
+                                <option value="license" {% if product.delivery_type == 'license' %}selected{% endif %}>License Code</option>
+                                <option value="link" {% if product.delivery_type == 'link' %}selected{% endif %}>Link truy cập</option>
+                                <option value="code" {% if product.delivery_type == 'code' %}selected{% endif %}>Mã kích hoạt</option>
+                            </select>
+                            <div class="form-text">Chọn loại sản phẩm số sẽ được giao</div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="delivery_content" class="form-label">Nội dung giao hàng *</label>
+                            <textarea class="form-control" id="delivery_content" name="delivery_content" rows="3" placeholder="Nhập key, license, link hoặc mã kích hoạt..." required>{{ product.delivery_content or '' }}</textarea>
+                            <div class="form-text">Nội dung sẽ được gửi cho khách hàng sau khi thanh toán</div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Cập nhật sản phẩm
+                        </button>
+                        <a href="{{ url_for('admin_products') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Hủy
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Xem trước</h5>
+            </div>
+            <div class="card-body">
+                {% if product.image_url %}
+                    {% if product.image_url.startswith('uploads/') %}
+                        <img src="{{ url_for('uploaded_file', filename=product.image_url) }}" class="img-fluid rounded mb-3" alt="{{ product.name }}">
+                    {% else %}
+                        <img src="{{ product.image_url }}" class="img-fluid rounded mb-3" alt="{{ product.name }}">
+                    {% endif %}
+                {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center rounded mb-3" style="height: 200px;">
+                    <i class="fas fa-image fa-3x text-muted"></i>
+                </div>
+                {% endif %}
+                
+                <h6>{{ product.name }}</h6>
+                <p class="text-muted">{{ product.description }}</p>
+                <div class="mb-2">
+                    <small class="text-muted">Loại giao hàng:</small>
+                    <span class="badge bg-info ms-1">
+                        {% if product.delivery_type == 'key' %}Key/License Key
+                        {% elif product.delivery_type == 'license' %}License Code
+                        {% elif product.delivery_type == 'link' %}Link truy cập
+                        {% elif product.delivery_type == 'code' %}Mã kích hoạt
+                        {% else %}{{ product.delivery_type }}
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="h5 text-primary">{{ "{:,.0f}".format(product.price) }} VNĐ</span>
+                    <span class="badge bg-secondary">{{ product.category.name }}</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="mb-0">Thông tin</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>ID:</strong> {{ product.id }}
+                </div>
+                <div class="mb-2">
+                    <strong>Ngày tạo:</strong> {{ product.created_at.strftime('%d/%m/%Y %H:%M') }}
+                </div>
+                <div class="mb-2">
+                    <strong>Trạng thái:</strong> 
+                    <span class="badge bg-{% if product.is_active %}success{% else %}secondary{% endif %}">
+                        {% if product.is_active %}Hoạt động{% else %}Tạm dừng{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
